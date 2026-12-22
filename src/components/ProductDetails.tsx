@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useCart } from '@/cart/CartContext'
 import { ProductImage } from '@/components/ProductImage'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { XIcon } from 'lucide-react'
+import { Check, ShoppingBag, XIcon } from 'lucide-react'
 import { buildInterestMessage, openInterest, store } from '@/config/store'
 import { formatPrice } from '@/lib/formatPrice'
 import { EYEBROW } from '@/lib/layout'
@@ -18,7 +19,7 @@ interface ProductDetailsProps {
 
 const DETAIL_IMAGE_SIZES = '(min-width: 768px) 52vw, 92vw'
 
-const SIZE_CHIP =
+const VARIATION_CHIP =
   'grid h-11 w-12 place-items-center rounded-md border border-border text-sm transition-[color,background-color,border-color,transform] duration-(--dur-fast) ease-(--ease-soft) active:scale-[0.97] ' +
   'peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background ' +
   'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background'
@@ -36,12 +37,32 @@ interface ProductBodyProps {
  * naturalmente — sem efeito de reset.
  */
 function ProductBody({ product }: ProductBodyProps) {
+  const { add } = useCart()
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
+  const [selectedColor, setSelectedColor] = useState<string>(product.colors[0])
   const [sizeMissing, setSizeMissing] = useState(false)
   const [requested, setRequested] = useState(false)
+  const [added, setAdded] = useState(false)
   const firstSizeRef = useRef<HTMLInputElement | null>(null)
 
+  // Feedback "adicionado" some sozinho; o timer é limpo no unmount.
+  useEffect(() => {
+    if (!added) return
+    const timer = window.setTimeout(() => setAdded(false), 2400)
+    return () => window.clearTimeout(timer)
+  }, [added])
+
   const categoryLabel = CATEGORIES.find((entry) => entry.id === product.category)?.label ?? product.category
+
+  function handleAddToCart(): void {
+    if (selectedSize === null) {
+      setSizeMissing(true)
+      firstSizeRef.current?.focus()
+      return
+    }
+    add(product.id, selectedSize, selectedColor)
+    setAdded(true)
+  }
 
   function requestProduct(): void {
     if (selectedSize === null) {
@@ -50,7 +71,7 @@ function ProductBody({ product }: ProductBodyProps) {
       return
     }
     setRequested(true)
-    openInterest(product, selectedSize)
+    openInterest(product, selectedSize, selectedColor)
   }
 
   return (
@@ -84,7 +105,7 @@ function ProductBody({ product }: ProductBodyProps) {
               <input
                 ref={index === 0 ? firstSizeRef : undefined}
                 type="radio"
-                name="size"
+                name={`size-${product.id}`}
                 value={size}
                 checked={selectedSize === size}
                 onChange={() => {
@@ -93,7 +114,7 @@ function ProductBody({ product }: ProductBodyProps) {
                 }}
                 className="peer sr-only"
               />
-              <span className={SIZE_CHIP}>{size}</span>
+              <span className={VARIATION_CHIP}>{size}</span>
             </label>
           ))}
         </div>
@@ -103,17 +124,60 @@ function ProductBody({ product }: ProductBodyProps) {
           </p>
         )}
       </fieldset>
+      {product.colors.length > 1 ? (
+        <fieldset className="rounded-md border border-border p-4">
+          <legend className={cn('px-1', EYEBROW)}>Cor</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {product.colors.map((color) => (
+              <label key={color} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name={`color-${product.id}`}
+                  value={color}
+                  checked={selectedColor === color}
+                  onChange={() => setSelectedColor(color)}
+                  className="peer sr-only"
+                />
+                <span className={VARIATION_CHIP}>{color}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <p className="text-xs text-muted-foreground">Cor: {selectedColor}</p>
+      )}
       <div className="mt-auto flex flex-col gap-2">
+        {product.available && (
+          <Button
+            type="button"
+            onClick={handleAddToCart}
+            className="h-12 rounded-md text-[13px] uppercase tracking-[0.14em] transition-[background-color,box-shadow,transform] duration-(--dur-fast) ease-(--ease-soft) hover:shadow-[0_10px_28px_-14px_oklch(0.205_0.014_60/0.3)] active:scale-[0.98]"
+          >
+            {added ? (
+              <Check aria-hidden="true" className="size-4" />
+            ) : (
+              <ShoppingBag aria-hidden="true" className="size-4" />
+            )}
+            {added ? 'Adicionado ao carrinho' : 'Adicionar ao carrinho'}
+          </Button>
+        )}
         <Button
           type="button"
+          variant={product.available ? 'outline' : 'default'}
           onClick={requestProduct}
-          className="h-12 rounded-md text-[13px] uppercase tracking-[0.18em] transition-[background-color,box-shadow,transform] duration-(--dur-fast) ease-(--ease-soft) hover:shadow-[0_10px_28px_-14px_oklch(0.205_0.014_60/0.3)] active:scale-[0.98]"
+          className="h-12 rounded-md text-[13px] uppercase tracking-[0.14em] transition-[background-color,transform] duration-(--dur-fast) ease-(--ease-soft) active:scale-[0.98]"
         >
           Pedir pelo Instagram
         </Button>
+        {added && (
+          <p role="status" className="text-xs leading-relaxed text-foreground">
+            {product.name} ({selectedSize}/{selectedColor}) está no carrinho.
+          </p>
+        )}
         {requested && selectedSize ? (
           <p role="status" className="text-xs leading-relaxed text-muted-foreground">
-            Instagram aberto em nova aba. Mensagem pronta: “{buildInterestMessage(product, selectedSize)}”
+            Instagram aberto em nova aba. Mensagem pronta: “
+            {buildInterestMessage(product, selectedSize, selectedColor)}”
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">

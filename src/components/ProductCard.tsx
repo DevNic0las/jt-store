@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { ProductImage } from '@/components/ProductImage'
 import { formatPrice } from '@/lib/formatPrice'
@@ -54,6 +55,19 @@ export function ProductCard({ product, onOpen, active = false }: ProductCardProp
           >
             Esgotado
           </Badge>
+        )}
+        {/* Quick add: tamanho é pessoal, então o botão abre o dialog para
+            escolher tamanho/cor antes de entrar no carrinho. Peças esgotadas
+            não entram no carrinho — o caminho é perguntar reposição. */}
+        {product.available && (
+          <button
+            type="button"
+            aria-label={`Adicionar ${product.name} ao carrinho — escolha o tamanho`}
+            onClick={() => onOpen(product.id)}
+            className="absolute bottom-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-background/90 text-foreground shadow-soft backdrop-blur-xs transition-[background-color,transform] duration-(--dur-fast) ease-(--ease-soft) hover:bg-background active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Plus aria-hidden="true" className="size-5" />
+          </button>
         )}
       </div>
       <div className="pt-3">

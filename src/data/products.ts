@@ -43,6 +43,7 @@ export const products: Product[] = [
       'Mulher vista de costas usando vestido midi preto canelado e tênis brancos',
     ),
     sizes: ['P', 'M', 'G'],
+    colors: ['Preto'],
     available: true,
   },
   {
@@ -58,6 +59,7 @@ export const products: Product[] = [
       'Mulher de cabelo cacheado usando vestido verde-claro de alcinhas',
     ),
     sizes: ['P', 'M', 'G'],
+    colors: ['Verde-claro', 'Off-white'],
     available: true,
   },
   {
@@ -73,6 +75,7 @@ export const products: Product[] = [
       'Pessoa usando vestido terracota de mangas curtas, botões e faixa amarrada na cintura',
     ),
     sizes: ['P', 'M', 'G', 'GG'],
+    colors: ['Terracota'],
     available: false,
   },
   {
@@ -85,6 +88,7 @@ export const products: Product[] = [
     gender: 'feminino',
     images: productImage('photo-1574201635302-388dd92a4c3f', 'Pessoa usando suéter de tricô cinza'),
     sizes: ['P', 'M', 'G'],
+    colors: ['Cinza', 'Bege'],
     available: true,
   },
   {
@@ -100,6 +104,7 @@ export const products: Product[] = [
       'Mulher usando camisa branca de manga longa e óculos escuros pretos',
     ),
     sizes: ['P', 'M', 'G'],
+    colors: ['Off-white'],
     available: true,
   },
   {
@@ -115,6 +120,7 @@ export const products: Product[] = [
       'Homem de camisa branca aberta e calça clara, em pé diante de um espelho',
     ),
     sizes: ['P', 'M', 'G', 'GG'],
+    colors: ['Branco', 'Areia'],
     available: true,
   },
   {
@@ -130,6 +136,7 @@ export const products: Product[] = [
       'Homem de bigode usando camiseta verde-escura, sentado em um banquinho',
     ),
     sizes: ['P', 'M', 'G', 'GG'],
+    colors: ['Verde-escuro', 'Preto'],
     available: true,
   },
   {
@@ -145,6 +152,7 @@ export const products: Product[] = [
       'Homem em pé usando camisa social azul e calça preta de alfaiataria',
     ),
     sizes: ['38', '40', '42', '44', '46'],
+    colors: ['Preto', 'Marinho'],
     available: true,
   },
   {
@@ -160,6 +168,7 @@ export const products: Product[] = [
       'Mulher usando pijama de estampa onça e máscara de dormir combinando, com o queixo apoiado na mão',
     ),
     sizes: ['P', 'M', 'G'],
+    colors: ['Onça'],
     available: true,
   },
   {
@@ -175,6 +184,7 @@ export const products: Product[] = [
       'Mulher usando conjunto de sutiã e calcinha pretos, deitada diante de uma parede branca',
     ),
     sizes: ['P', 'M', 'G'],
+    colors: ['Preto', 'Nude'],
     available: true,
   },
 ]

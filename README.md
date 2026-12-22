@@ -36,15 +36,20 @@ Se o cache do npm do seu usuário for somente leitura, rode os comandos npm com
 
 ```
 src/
-  types/product.ts     # tipos do catálogo + CATEGORIES
+  types/product.ts     # tipos do catálogo + CATEGORIES (produto tem sizes + colors)
   data/products.ts     # DADOS DEMONSTRATIVOS: 10 peças + hero + thumbs de categoria
-  config/store.ts      # marca, canal de contato e mensagem de pedido
+  config/store.ts      # marca, canal de contato e mensagens de pedido
+  cart/
+    types.ts           # CartItem (produto+tamanho+cor) e chave composta
+    storage.ts         # persistência/validação no localStorage
+    CartContext.tsx    # provider + reducer do carrinho (estado app-level)
+    checkout.ts        # mensagem do pedido + cópia com fallback
   hooks/useCatalogQuery.ts  # estado do catálogo espelhado na URL (?categoria=&q=&p=)
   lib/formatPrice.ts   # preço em BRL (Intl, pt-BR)
-  lib/layout.ts        # classes compartilhadas (container, eyebrow)
+  lib/layout.ts        # classes compartilhadas (container, eyebrow, CTA)
   components/          # Header, Hero, CategoryGrid, ProductFilters, ProductCard,
                        # ProductGrid, ProductDetails, ContactSection, Footer,
-                       # ProductImage (fallback), InstagramIcon
+                       # ProductImage, InstagramIcon, CartDrawer, QuantityStepper, Reveal
   pages/Home.tsx       # composição da página única
   components/ui/       # primitivos gerenciados pelo shadcn — não editar à mão
 ```
@@ -84,6 +89,27 @@ digitar, para não criar uma entrada de histórico por tecla.
    `openInterest()` se adaptam; nenhum componente muda. Para trocar o perfil do
    Instagram, altere `store.instagramHandle` no mesmo arquivo (o link, o botão
    e os textos se atualizam sozinhos).
+
+## Carrinho e checkout via Instagram
+
+- O carrinho vive em `src/cart/` (Context + reducer), independente do catálogo,
+  e persiste em `localStorage` na chave `jtstore.cart.v1` — ao carregar, itens
+  inválidos (produto fora do catálogo, tamanho/cor extinto) são descartados.
+- A identidade do item é a **combinação produto + tamanho + cor**; quantidades
+  variam de 1 a 99 e a remoção é individual.
+- Preço não é persistido: cada linha resolve o preço do catálogo na renderização.
+- O drawer lateral (ícone no header) mostra imagem, variação, preço unitário,
+  quantidade e subtotal por item, com total do pedido e estado vazio.
+- "Finalizar pedido pelo Instagram": valida os itens, **copia a mensagem**
+  (saudação, item por item com tamanho/cor/quantidade/subtotal e total) para a
+  área de transferência, abre `instagram.com/<perfil>` em nova aba e instrui a
+  colar no direct. Fallback duplo de cópia (Clipboard API → `execCommand` →
+  textarea para cópia manual). Nada é enviado automaticamente e o app nunca
+  afirma que o pedido foi enviado — o carrinho permanece salvo após finalizar.
+- Trocar o perfil: `store.instagramHandle` em `src/config/store.ts`. Para
+  WhatsApp depois: `contactChannel = { type: 'whatsapp', number: '…' }` —
+  `openInterest`/`contactUrl` se adaptam e a mensagem pronta já existe
+  (`buildInterestMessage`/`buildOrderMessage` em `src/cart/checkout.ts`).
 
 ## Acessibilidade
 

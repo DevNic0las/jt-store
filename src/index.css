@@ -251,6 +251,22 @@
         animation: jt-settle 900ms var(--ease-soft) both;
     }
 
+    /* Feedback ao adicionar ao carrinho: pulso único no badge do ícone. */
+    @keyframes jt-pop {
+        0% {
+            transform: scale(1);
+        }
+        40% {
+            transform: scale(1.35);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+    .jt-pop {
+        animation: jt-pop 350ms var(--ease-soft);
+    }
+
     /* Movimento respeita a preferência do usuário — transições funcionais
        (cores/foco) continuam instantâneas, o que é correto. */
     @media (prefers-reduced-motion: reduce) {
@@ -260,7 +276,8 @@
             transition: none;
         }
         .hero-rise,
-        .hero-settle {
+        .hero-settle,
+        .jt-pop {
             animation: none;
         }
     }

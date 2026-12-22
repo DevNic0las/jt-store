@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Artefatos de engenharia da sessão (não versionar)
+.swe/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

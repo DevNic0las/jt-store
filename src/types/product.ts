@@ -19,6 +19,8 @@ export interface Product {
   gender: Gender
   images: ProductImage[]
   sizes: string[]
+  /** Variações de cor disponíveis; a primeira é a da foto principal. */
+  colors: string[]
   available: boolean
 }
 

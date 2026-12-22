@@ -21,9 +21,9 @@ export function contactUrl(): string {
   }
 }
 
-/** Mensagem pronta de pedido, com nome, tamanho e preço formatado em BRL. */
-export function buildInterestMessage(product: Product, size: string): string {
-  return `Olá! Tenho interesse na peça ${product.name}, tamanho ${size} (${formatPrice(product.price)}). Ainda está disponível?`
+/** Mensagem pronta de pedido expresso (uma peça), com tamanho, cor e preço. */
+export function buildInterestMessage(product: Product, size: string, color: string): string {
+  return `Olá! Tenho interesse na peça ${product.name}, tamanho ${size}, cor ${color} (${formatPrice(product.price)}). Ainda está disponível?`
 }
 
 /**
@@ -31,6 +31,6 @@ export function buildInterestMessage(product: Product, size: string): string {
  * pode ser pré-preenchido pela URL; os parâmetros ficam reservados para o
  * canal WhatsApp (wa.me aceita a mensagem pronta via query `text`).
  */
-export function openInterest(_product: Product, _size: string): void {
+export function openInterest(_product: Product, _size: string, _color?: string): void {
   window.open(contactUrl(), '_blank', 'noopener,noreferrer')
 }
